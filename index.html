@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+  <meta charset="utf-8"/>
+  <title>CloudBox</title>
+  <link rel="stylesheet" href="/static/style.css">
+
+  <script>
+    function detectDevice(){
+      const s = (navigator.userAgent||"").toLowerCase();
+      if (s.includes("android")) return "Android 手機";
+      if (s.includes("iphone")||s.includes("ipad")||s.includes("ipod")) return "iOS 裝置";
+      if (s.includes("windows")) return "Windows 電腦";
+      if (s.includes("mac os x")||s.includes("macintosh")) return "macOS 電腦";
+      if (s.includes("linux")) return "Linux 電腦";
+      return "未知裝置";
+    }
+
+    document.addEventListener("DOMContentLoaded", ()=>{
+      const dev = document.getElementById("client-device");
+      if (dev) dev.textContent = detectDevice();
+
+      fetch("https://api.ipify.org?format=json")
+        .then(r=>r.json())
+        .then(d=>{
+          const wan = document.getElementById("wan-ip");
+          if (wan) wan.textContent = d.ip || "取得失敗";
+        })
+        .catch(()=>{
+          const wan = document.getElementById("wan-ip");
+          if (wan) wan.textContent = "取得失敗";
+        });
+
+      // 顯示已選檔案數
+      document.querySelectorAll(".file-input").forEach(input=>{
+        input.addEventListener("change", ()=>{
+          const label = input.closest("label").querySelector(".pick-text");
+          if (!label) return;
+          const n = input.files ? input.files.length : 0;
+          label.textContent = n ? `已選 ${n} 個` : label.dataset.default;
+        });
+      });
+    });
+  </script>
+</head>
+
+<body>
+  <!-- ===== 頂部工具列 ===== -->
+  <div class="topbar">
+    <div class="pill">
+      使用者：{{ username }} ｜ IP：{{ client_ip }}
+    </div>
+
+    <div class="actions">
+      <a class="btn btn-ghost" href="/web/logout">登出</a>
+
+      <!-- ===== 上傳表單 ===== -->
+      <form class="uploadbar" method="post" action="/web/upload" enctype="multipart/form-data">
+
+        <!-- 選擇檔案 -->
+        <label class="btn btn-ghost filepick">
+          <span class="pick-text" data-default="選擇檔案">選擇檔案</span>
+          <input
+            class="file-input"
+            type="file"
+            name="files"
+            multiple
+          >
+        </label>
+
+        <!-- 選擇資料夾 -->
+        <label class="btn btn-ghost filepick">
+          <span class="pick-text" data-default="選擇資料夾">選擇資料夾</span>
+          <input
+            class="file-input"
+            type="file"
+            name="files"
+            webkitdirectory
+            directory
+          >
+        </label>
+
+        <button class="btn btn-primary" type="submit">上傳</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== 連線資訊 ===== -->
+  <div class="subinfo">
+    目前連線 IP（伺服器看到）：{{ client_ip }}
+    ｜ 外網 IP：<span id="wan-ip">偵測中...</span>
+    ｜ 使用裝置：<span id="client-device">偵測中...</span>
+  </div>
+
+  <!-- ===== 跑馬燈 ===== -->
+  <div class="marquee">
+    <div class="marquee-inner">
+      歡迎使用 CloudBox ｜ 你的 IP：{{ client_ip }} ｜ Server time：{{ now_ts }}
+    </div>
+  </div>
+
+  <!-- ===== 檔案列表 ===== -->
+  <div class="grid">
+    {% if not files or files|length == 0 %}
+      <div class="empty">目前沒有檔案</div>
+    {% endif %}
+
+    {% for f in files %}
+      {% set fid = f["id"] %}
+      {% set fname = f["original_name"] %}
+      <div class="file-card">
+        <!-- 點檔名直接下載 -->
+        <a class="file-name" href="/files/download/{{ fid }}">{{ fname }}</a>
+
+        <div class="file-actions">
+          <form method="post" action="/web/delete/{{ fid }}">
+            <button
+              class="btn btn-danger btn-sm"
+              type="submit"
+              onclick="return confirm('確定要刪除這個檔案嗎？')"
+            >刪除</button>
+          </form>
+        </div>
+      </div>
+    {% endfor %}
+  </div>
+</body>
+</html>
