@@ -1,0 +1,221 @@
+body{
+  margin:0;
+  padding:24px 12px;
+  background: radial-gradient(circle at top, #020617, #000);
+  color:#e5e7eb;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+}
+.top{
+  max-width:1080px; margin:0 auto 12px;
+  display:flex; gap:10px; justify-content:space-between; align-items:center; flex-wrap:wrap;
+}
+.pill{
+  border:1px solid rgba(129,140,248,.7);
+  padding:8px 12px; border-radius:9999px;
+  background: rgba(15,23,42,.75);
+}
+.upload input{ color:#e5e7eb; }
+.upload button{
+  border:1px solid rgba(148,163,184,.7);
+  background: rgba(37,99,235,.25);
+  color:#e5e7eb; border-radius:9999px;
+  padding:6px 12px; cursor:pointer;
+}
+.info{ max-width:1080px; margin:0 auto 10px; font-size:13px; color:#9ca3af; }
+
+.marquee{
+  max-width:1080px; margin:0 auto 12px;
+  overflow:hidden; border-radius:9999px;
+  border:1px solid rgba(129,140,248,.7);
+  background: rgba(37,99,235,.2);
+}
+.marquee-inner{
+  display:inline-block; white-space:nowrap; padding-left:100%;
+  animation: move 18s linear infinite;
+  padding-top:6px; padding-bottom:6px;
+}
+@keyframes move { from{transform:translateX(0)} to{transform:translateX(-100%)} }
+
+.grid{
+  max-width:1080px; margin:0 auto;
+  display:grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap:10px;
+}
+.file-card{
+  border-radius:14px;
+  padding:10px;
+  border:1px solid rgba(148,163,184,.55);
+  background: rgba(15,23,42,.85);
+}
+.name{ font-size:14px; font-weight:600; margin-bottom:8px; }
+.meta{ display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+.badge{
+  font-size:12px; color:#9ca3af;
+  border:1px solid rgba(148,163,184,.5);
+  padding:2px 8px; border-radius:9999px;
+}
+.mini{
+  text-decoration:none;
+  border:1px solid rgba(148,163,184,.7);
+  padding:2px 8px; border-radius:9999px;
+  color:#e5e7eb;
+}
+.mini.danger{ background: rgba(239,68,68,.15); }
+.empty{ color:#9ca3af; padding:20px; }
+.wrap{ display:flex; justify-content:center; padding-top:90px; }
+.card{
+  width:min(420px, 92vw);
+  padding:18px 16px;
+  border-radius:18px;
+  border:1px solid rgba(148,163,184,.55);
+  background: rgba(15,23,42,.85);
+}
+.card input{
+  width:100%;
+  margin:8px 0;
+  padding:10px;
+  border-radius:12px;
+  border:1px solid rgba(148,163,184,.35);
+  background: rgba(2,6,23,.6);
+  color:#e5e7eb;
+}
+.card button{
+  width:100%;
+  padding:10px;
+  border-radius:12px;
+  border:1px solid rgba(148,163,184,.7);
+  background: rgba(37,99,235,.25);
+  color:#e5e7eb;
+}
+.err{ color:#fca5a5; }
+.hint{ color:#9ca3af; font-size:12px; }
+/* ====== Topbar 美化 ====== */
+.topbar{
+  max-width: 1080px;
+  margin: 18px auto 10px;
+  padding: 0 12px;
+  display:flex;
+  gap: 12px;
+  align-items:center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.actions{
+  display:flex;
+  gap: 10px;
+  align-items:center;
+  flex-wrap: wrap;
+}
+
+.uploadbar{
+  display:flex;
+  gap: 10px;
+  align-items:center;
+}
+
+.pill{
+  display:inline-flex;
+  align-items:center;
+  padding: 8px 12px;
+  border-radius: 9999px;
+  border: 1px solid rgba(148,163,184,.55);
+  background: rgba(15,23,42,.65);
+  color: #e5e7eb;
+  font-size: 13px;
+}
+
+/* ====== Buttons 共用 ====== */
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap: 6px;
+  padding: 8px 12px;
+  border-radius: 9999px;
+  border: 1px solid rgba(148,163,184,.55);
+  background: rgba(15,23,42,.65);
+  color: #e5e7eb;
+  text-decoration:none;
+  cursor:pointer;
+  font-size: 13px;
+}
+
+.btn:hover{
+  border-color:#38bdf8;
+  box-shadow: 0 0 14px rgba(56,189,248,.25);
+}
+
+.btn-primary{
+  background: rgba(37,99,235,.55);
+  border-color: rgba(59,130,246,.6);
+}
+
+.btn-danger{
+  background: rgba(239,68,68,.18);
+  border-color: rgba(239,68,68,.45);
+}
+
+.btn-ghost{
+  background: rgba(15,23,42,.35);
+}
+
+.btn-sm{
+  padding: 6px 10px;
+  font-size: 12px;
+}
+
+/* ====== 自訂檔案選擇按鈕（把醜醜的 input 隱藏） ====== */
+.filepick{
+  position: relative;
+  overflow: hidden;
+}
+.filepick input[type="file"]{
+  position:absolute;
+  inset: 0;
+  opacity: 0;
+  cursor:pointer;
+}
+
+/* ====== 次要資訊 ====== */
+.subinfo{
+  max-width: 1080px;
+  margin: 0 auto 10px;
+  padding: 0 12px;
+  font-size: 12px;
+  color: #9ca3af;
+}
+
+/* ====== 檔案卡片：點檔名下載 + 只有刪除 ====== */
+.file-card{
+  border-radius: 16px;
+  padding: 12px 14px;
+  background: radial-gradient(circle at top left, rgba(59,130,246,.18), rgba(15,23,42,.96));
+  border: 1px solid rgba(148,163,184,.45);
+  box-shadow: 0 12px 28px rgba(15,23,42,.85);
+  display:flex;
+  align-items:center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.file-name{
+  color: #e5e7eb;
+  text-decoration:none;
+  font-size: 14px;
+  font-weight: 600;
+  overflow:hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.file-name:hover{
+  text-decoration: underline;
+}
+
+.file-actions{
+  display:flex;
+  align-items:center;
+  gap: 8px;
+}
+
