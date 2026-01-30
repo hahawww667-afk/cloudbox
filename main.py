@@ -7,7 +7,8 @@ import hmac
 import random
 import smtplib
 from email.mime.text import MIMEText
-from typing import Optional
+from typing import Optional, List
+from pathlib import Path
 
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse
@@ -21,28 +22,37 @@ APP_NAME = "CloudBox"
 # ====== Gmail SMTP（請改成你自己的）======
 SMTP_HOST = "smtp.gmail.com"
 SMTP_PORT = 587
-SMTP_USER = "hhiaoaaosi@gmail.com"  # 你要寄信的 Gmail/Workspace 信箱
-SMTP_PASS = "liat drxr jfsa mufa"  # 不是一般登入密碼
-MAIL_FROM = "Wei <hhiaoaaosi@gmail.com>"
+SMTP_USER = "hhiaoaaosi@gmail.com"
+SMTP_PASS = "liat drxr jfsa mufa"  # App Password（不是一般登入密碼）
+MAIL_FROM = "Wei <hhiaoaaosi@gmail.com>"  # ✅ 寄件者名稱可改，不用 CloudBox
 
 CODE_TTL_SECONDS = 300   # 驗證碼有效 5 分鐘
 CODE_COOLDOWN = 30       # 同一 Email 幾秒內只能寄一次（防濫用）
 
-DATA_DIR = "data"
-DB_PATH = os.path.join(DATA_DIR, "app.db")
-FILES_DIR = os.path.join(DATA_DIR, "files")
+# ================= 路徑（Railway 友善） =================
+BASE_DIR = Path(__file__).resolve().parent
 
-os.makedirs(DATA_DIR, exist_ok=True)
-os.makedirs(FILES_DIR, exist_ok=True)
+DATA_DIR = BASE_DIR / "data"
+DB_PATH = DATA_DIR / "app.db"
+FILES_DIR = DATA_DIR / "files"
+
+STATIC_DIR = BASE_DIR / "static"
+TEMPLATES_DIR = BASE_DIR / "templates"
+
+# ✅ 避免 Railway 因資料夾不存在直接爆炸
+DATA_DIR.mkdir(parents=True, exist_ok=True)
+FILES_DIR.mkdir(parents=True, exist_ok=True)
+STATIC_DIR.mkdir(parents=True, exist_ok=True)
+TEMPLATES_DIR.mkdir(parents=True, exist_ok=True)
 
 app = FastAPI(title=APP_NAME)
 
-templates = Jinja2Templates(directory="templates")
-app.mount("/static", StaticFiles(directory="static"), name="static")
+templates = Jinja2Templates(directory=str(TEMPLATES_DIR))
+app.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
 
 # ================= DB =================
 def db():
-    conn = sqlite3.connect(DB_PATH)
+    conn = sqlite3.connect(str(DB_PATH))
     conn.row_factory = sqlite3.Row
     return conn
 
@@ -112,7 +122,8 @@ def send_verify_email(to_email: str, code: str):
 
     server = smtplib.SMTP(SMTP_HOST, SMTP_PORT)
     server.starttls()
-    server.login(SMTP_USER, SMTP_PASS.replace(" ", ""))  # 去空格更穩
+    # ✅ Gmail App Password 常見有空格：登入前去掉更穩
+    server.login(SMTP_USER, SMTP_PASS.replace(" ", ""))
     server.send_message(msg)
     server.quit()
 
@@ -230,7 +241,7 @@ def web_register_action(
     code: str = Form(...),
     username: str = Form(...),
     password: str = Form(...),
-    password2: str = Form(...)
+    password2: str = Form(...),
 ):
     email = email.strip().lower()
     code = code.strip()
@@ -253,7 +264,7 @@ def web_register_action(
     conn.commit()
     conn.close()
 
-    # 原本帳密檢查
+    # 帳密檢查
     if len(username) < 3:
         return templates.TemplateResponse("register.html", {"request": request, "err": "帳號至少 3 個字"})
     if len(password) < 6:
@@ -320,8 +331,7 @@ def web_home(request: Request):
         "now_ts": int(time.time()),
     })
 
-from typing import List
-
+# ✅ 多檔 + 資料夾上傳（前端要用 input multiple + webkitdirectory 才會帶路徑）
 @app.post("/web/upload")
 async def web_upload(request: Request, files: List[UploadFile] = File(...)):
     user = get_user_by_token(request.cookies.get("token"))
@@ -336,9 +346,10 @@ async def web_upload(request: Request, files: List[UploadFile] = File(...)):
         if not file.filename:
             continue
 
-        rel_path = file.filename.replace("\\", "/")  # 可能帶資料夾路徑
+        # 可能帶資料夾路徑：folder/a.txt
+        rel_path = file.filename.replace("\\", "/")[:400]
         stored = uuid.uuid4().hex
-        disk_path = os.path.join(FILES_DIR, stored)
+        disk_path = FILES_DIR / stored
 
         size = 0
         with open(disk_path, "wb") as f:
@@ -358,7 +369,6 @@ async def web_upload(request: Request, files: List[UploadFile] = File(...)):
     conn.close()
     return RedirectResponse("/web", status_code=302)
 
-
 @app.post("/web/delete/{fid}")
 def web_delete(fid: str, request: Request):
     user = get_user_by_token(request.cookies.get("token"))
@@ -377,9 +387,9 @@ def web_delete(fid: str, request: Request):
     conn.close()
 
     if row:
-        path = os.path.join(FILES_DIR, row["stored_name"])
-        if os.path.exists(path):
-            os.remove(path)
+        path = FILES_DIR / row["stored_name"]
+        if path.exists():
+            path.unlink()
 
     return RedirectResponse("/web", status_code=302)
 
@@ -399,8 +409,8 @@ def download(fid: str, request: Request):
     if not row:
         raise HTTPException(404, "file not found")
 
-    path = os.path.join(FILES_DIR, row["stored_name"])
-    if not os.path.exists(path):
+    path = FILES_DIR / row["stored_name"]
+    if not path.exists():
         raise HTTPException(404, "file missing on disk")
 
-    return FileResponse(path, filename=row["original_name"])
+    return FileResponse(str(path), filename=row["original_name"])
